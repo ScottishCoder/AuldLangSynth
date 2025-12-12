@@ -87,7 +87,7 @@ The resulting tool is intended to serve both as a practical system for synthetic
 
 For a much more in-depth guide, use the docs which will help get you started quickly. 
 
-[![Docs](https://img.shields.io/badge/Docs-View%20Guide-4F46E5?style=for-the-badge&logo=readthedocs)](Docs/index.md)
+[![Docs](https://img.shields.io/badge/Docs-View%20Guide-4F46E5?style=for-the-badge&logo=readthedocs)](https://scottishcoder.github.io/AuldLangSynth/)
 
 ## Prerequisites
 
@@ -123,7 +123,7 @@ npm run reverse-backend
 ---
 # Full Documentation
 
-[![Docs](https://img.shields.io/badge/Docs-View%20Guide-4F46E5?style=for-the-badge&logo=readthedocs)](Docs/index.md)
+[![Docs](https://img.shields.io/badge/Docs-View%20Guide-4F46E5?style=for-the-badge&logo=readthedocs)](https://scottishcoder.github.io/AuldLangSynth/)
 
 ---
 
@@ -137,7 +137,6 @@ AuldLangSynth is stable and usable, but development is currently slower than dur
 This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
 
 You are free to use, modify, and distribute this software, provided that any derivative works are also licensed under GPL-3.0 and the source code is made available.
-
 
 
 
