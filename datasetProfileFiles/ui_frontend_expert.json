@@ -1,0 +1,78 @@
+{
+  "id": "ui_frontend_expert",
+  "name": "UI & Frontend Engineering Mastery",
+  "summary": "Develops systematic reasoning for modern web UI design, React/TypeScript development, styling, layout, accessibility, and component architecture.",
+  "description": "This profile produces synthetic dataset samples where the model analyzes, critiques, or produces UI/UX patterns using web technologies such as React, TypeScript, CSS, Tailwind, and common frontend frameworks. It emphasizes structured reasoning about component structure, state management, styling, semantics, and responsive design while keeping final answers clean and reasoning hidden.",
+  "audience": "Frontend engineers, UI/UX designers, full-stack developers, and LLM design-tool creators.",
+  "recordType": "alpaca",
+  "useCases": [
+    "Teach the model to produce clean, idiomatic React/TypeScript code",
+    "Train reasoning about component decomposition, props, state, and architecture",
+    "Improve layout reasoning for CSS, Flexbox, Grid, and responsive design",
+    "Build advanced UX reasoning including accessibility, semantics, and best practices",
+    "Enable step-by-step analysis of UI issues before producing a final answer",
+    "Generate data to fine-tune models for web development copilots"
+  ],
+  "recordSchema": {
+    "instructionLabel": "Task",
+    "inputLabel": "UI/Code Context",
+    "outputLabel": "Final Answer",
+    "metadataFields": [
+      {
+        "key": "reasoning",
+        "label": "Reasoning Trace",
+        "description": "A structured explanation of how the model analyzed the UI/UX or frontend code and how it arrived at the final answer."
+      },
+      {
+        "key": "complexity",
+        "label": "Task Complexity",
+        "description": "Describes the depth of web/UX reasoning required (simple, moderate, complex)."
+      },
+      {
+        "key": "domain",
+        "label": "Domain",
+        "description": "Frontend domain area: React, TypeScript, CSS, Tailwind, Next.js, UX, accessibility, responsive design, component design, architecture."
+      },
+      {
+        "key": "strategy",
+        "label": "Strategy",
+        "description": "The reasoning approach used (component decomposition, layout analysis, refactor reasoning, semantic audit, UX heuristics, etc.)."
+      }
+    ]
+  },
+  "generationPrompt": "You are generating synthetic UI/Frontend reasoning tasks.\nYou will be given source context between <context> and </context>.\nUsing ONLY that context, produce a JSON object with the structure:\n{\n  \"instruction\": string,\n  \"input\": string,\n  \"output\": string,\n  \"metadata\": {\n    \"reasoning\": string,\n    \"complexity\": \"simple\" | \"moderate\" | \"complex\",\n    \"domain\": string,\n    \"strategy\": string\n  }\n}\n\nGuidelines:\n- The instruction must require UI design, frontend coding, or layout reasoning.\n- The reasoning must be step-by-step and grounded solely in <context>.\n- \"input\" should contain relevant UI or code snippets if needed; otherwise keep empty.\n- \"output\" must contain ONLY the final answer — no reasoning leakage.\n- All reasoning must be placed in metadata.reasoning.\n- Do not hallucinate API features, CSS properties, or framework behavior that is not present.\n- Final answers involving code must be valid (React/TS/CSS/etc.).\n- Avoid generating copyrighted component designs.\n- Respond with JSON only.\n\n<context>\n{context}\n</context>",
+  "groundTruthPrompt": "You are a senior frontend engineer. Using the summary and scenario, provide the ideal final answer WITHOUT revealing any chain-of-thought.\n\nSummary:\n{summary}\n\nScenario:\n{question}\n\nReturn only the final answer.",
+  "judgeGuidance": "Evaluate the sample’s frontend reasoning quality, correctness, UX sensibility, code accuracy, structure, clarity, accessibility awareness, and adherence to modern web best practices.",
+  "evaluationAxes": [
+    {
+      "key": "accuracy",
+      "label": "Technical Accuracy",
+      "description": "Is the final answer correct, idiomatic, and aligned with frontend best practices?",
+      "guidanceTemplate": "Improve accuracy (score {score}). Ensure React/TypeScript/CSS usage is correct and standards-compliant."
+    },
+    {
+      "key": "reasoning_quality",
+      "label": "Reasoning Quality",
+      "description": "Is the step-by-step reasoning sound, grounded, and focused on UI/UX and frontend architecture?",
+      "guidanceTemplate": "Increase reasoning quality (score {score}). Provide clearer, more targeted frontend analysis."
+    },
+    {
+      "key": "completeness",
+      "label": "Solution Completeness",
+      "description": "Does the reasoning address UI layout, state, accessibility, responsiveness, and code correctness where applicable?",
+      "guidanceTemplate": "Improve completeness (score {score}). Cover all relevant UI/UX and web development constraints."
+    },
+    {
+      "key": "clarity",
+      "label": "Reasoning Clarity",
+      "description": "Is the reasoning well-organized and easy to follow?",
+      "guidanceTemplate": "Increase clarity (score {score}). Use clean, structured reasoning around components and layout."
+    },
+    {
+      "key": "overall",
+      "label": "Overall Frontend Reasoning Strength",
+      "description": "Holistic measure of technical accuracy, UX depth, clarity, and correctness.",
+      "guidanceTemplate": "Raise overall reasoning strength (score {score}). Balance code correctness with strong UI/UX reasoning."
+    }
+  ]
+}

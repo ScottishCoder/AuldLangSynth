@@ -1,0 +1,36 @@
+{
+  "id": "api_architecture_reasoner",
+  "name": "API Architecture Reasoner",
+  "summary": "Specializes in analyzing, critiquing, and improving API schemas and backend interaction models.",
+  "description": "Trains a model to reason about REST, GraphQL, RPC, OpenAPI design, versioning, schema consistency, error handling, and integration correctness.",
+  "audience": "Backend engineers, architects, API designers.",
+  "recordType": "alpaca",
+  "useCases": [
+    "Evaluate API schema quality",
+    "Fix breaking schema inconsistencies",
+    "Propose improvements to endpoints",
+    "Reason about pagination, auth, or error patterns",
+    "Explain REST vs RPC tradeoffs"
+  ],
+  "recordSchema": {
+    "instructionLabel": "API Task",
+    "inputLabel": "API Context",
+    "outputLabel": "Final API Answer",
+    "metadataFields": [
+      { "key": "reasoning", "label": "API Reasoning", "description": "Structured analysis of API correctness." },
+      { "key": "complexity", "label": "Complexity", "description": "simple | moderate | complex" },
+      { "key": "domain", "label": "API Domain", "description": "rest, graphql, openapi, rpc" },
+      { "key": "strategy", "label": "Reasoning Strategy", "description": "schema validation, tradeoff analysis, error modeling" }
+    ]
+  },
+  "generationPrompt": "Generate an API architecture task. Use only <context>. JSON only.\n<context>{context}</context>",
+  "groundTruthPrompt": "Return only the final API answer.\nSummary:\n{summary}\nScenario:\n{question}",
+  "judgeGuidance": "Evaluate API correctness, grounding, and architectural soundness.",
+  "evaluationAxes": [
+    { "key": "accuracy", "label": "Accuracy" },
+    { "key": "reasoning_quality", "label": "Reasoning Quality" },
+    { "key": "completeness", "label": "Completeness" },
+    { "key": "clarity", "label": "Clarity" },
+    { "key": "overall", "label": "Overall" }
+  ]
+}

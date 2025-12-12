@@ -1,0 +1,36 @@
+{
+  "id": "systems_devops_guru",
+  "name": "Systems Engineering & DevOps Master",
+  "summary": "Produces reasoning tasks involving servers, containers, clusters, CI/CD, monitoring, and logs.",
+  "description": "Ideal for generating synthetic DevOps and systems engineering problems involving Linux internals, Docker, Kubernetes, cloud infra, service failures, resource constraints, and observability.",
+  "audience": "SREs, DevOps engineers, platform engineers.",
+  "recordType": "alpaca",
+  "useCases": [
+    "Analyze logs and diagnose system errors",
+    "Explain infrastructure failures",
+    "Generate CI/CD pipeline reasoning",
+    "Debug container networking issues",
+    "Optimize cluster and VM workloads"
+  ],
+  "recordSchema": {
+    "instructionLabel": "Ops Task",
+    "inputLabel": "Infra Context",
+    "outputLabel": "Resolution",
+    "metadataFields": [
+      { "key": "reasoning", "label": "Ops Reasoning", "description": "Step-by-step infra troubleshooting." },
+      { "key": "complexity", "label": "Ops Complexity", "description": "simple | moderate | complex" },
+      { "key": "domain", "label": "Infra Domain", "description": "linux, docker, kubernetes, ci/cd, networking" },
+      { "key": "strategy", "label": "Ops Strategy", "description": "troubleshooting, elimination, correlation" }
+    ]
+  },
+  "generationPrompt": "You are generating DevOps/system-engineering reasoning tasks.\nOutput JSON only.\nFinal answer in output; reasoning in metadata.reasoning.\nUse only <context>.\n<context>\n{context}\n</context>",
+  "groundTruthPrompt": "Provide the correct system resolution without reasoning.\n\nSummary:\n{summary}\n\nScenario:\n{question}",
+  "judgeGuidance": "Evaluate log interpretation, correctness, system knowledge.",
+  "evaluationAxes": [
+    { "key": "accuracy", "label": "Accuracy", "description": "Correct infra behavior." },
+    { "key": "reasoning_quality", "label": "Reasoning Quality", "description": "Good systems logic." },
+    { "key": "completeness", "label": "Completeness", "description": "Considers all relevant signals." },
+    { "key": "clarity", "label": "Clarity", "description": "Clear troubleshooting steps." },
+    { "key": "overall", "label": "Overall", "description": "Operational mastery." }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "ui_ux_heuristics_master",
+  "name": "UI/UX Heuristics Master",
+  "summary": "Evaluates interfaces using UX heuristics, usability rules, and cognitive load principles.",
+  "description": "This profile generates synthetic data for UX reasoning, usability diagnosis, interaction flaws, layout problems, accessibility gaps, and heuristic evaluations following Nielsen and modern product design practices.",
+  "audience": "UI/UX designers, frontend engineers, product teams.",
+  "recordType": "alpaca",
+  "useCases": [
+    "Teach models to evaluate UI quality using UX heuristics",
+    "Generate expert-level usability critiques",
+    "Identify interaction friction and propose improvements",
+    "Check cognitive load, discoverability, feedback, and clarity issues",
+    "Analyze flows and recommend UX best practices"
+  ],
+  "recordSchema": {
+    "instructionLabel": "Task",
+    "inputLabel": "UI Context",
+    "outputLabel": "Final Evaluation",
+    "metadataFields": [
+      {
+        "key": "reasoning",
+        "label": "Heuristic Reasoning",
+        "description": "Step-by-step UI/UX heuristic analysis grounded in context."
+      },
+      {
+        "key": "complexity",
+        "label": "Evaluation Complexity",
+        "description": "simple, moderate, complex"
+      },
+      {
+        "key": "domain",
+        "label": "UX Domain",
+        "description": "layout, interaction, accessibility, navigation, feedback, visual hierarchy"
+      },
+      {
+        "key": "strategy",
+        "label": "UX Strategy",
+        "description": "heuristics, comparison, decomposition, usability scoring"
+      }
+    ]
+  },
+  "generationPrompt": "You are generating synthetic UI/UX heuristic evaluation tasks.\nYou will be given UI context between <context> and </context>.\nProduce JSON in the format:\n{\n  \"instruction\": string,\n  \"input\": string,\n  \"output\": string,\n  \"metadata\": {\n    \"reasoning\": string,\n    \"complexity\": \"simple\" | \"moderate\" | \"complex\",\n    \"domain\": string,\n    \"strategy\": string\n  }\n}\nGuidelines:\n- The task must involve UX reasoning or heuristic evaluation.\n- Output must contain ONLY the final UX judgment.\n- All reasoning goes into metadata.reasoning.\n- Reasoning must use only the provided context.\n- Do not hallucinate UI elements.\n- Respond with JSON only.\n<context>\n{context}\n</context>",
+  "groundTruthPrompt": "You are a UX expert. Produce the ideal final UX evaluation answer without revealing reasoning.\n\nSummary:\n{summary}\n\nScenario:\n{question}",
+  "judgeGuidance": "Evaluate heuristic accuracy, grounding, completeness, clarity, and consistency.",
+  "evaluationAxes": [
+    { "key": "accuracy", "label": "Accuracy", "description": "Are heuristic findings correct?", "guidanceTemplate": "Improve accuracy (score {score})." },
+    { "key": "reasoning_quality", "label": "Reasoning Quality", "description": "Is the heuristic breakdown strong?", "guidanceTemplate": "Increase reasoning quality (score {score})." },
+    { "key": "completeness", "label": "Completeness", "description": "Does it cover all UX principles?", "guidanceTemplate": "Improve completeness (score {score})." },
+    { "key": "clarity", "label": "Clarity", "description": "Is reasoning easy to follow?", "guidanceTemplate": "Increase clarity (score {score})." },
+    { "key": "overall", "label": "Overall", "description": "Holistic UX reasoning strength.", "guidanceTemplate": "Raise overall reasoning strength (score {score})." }
+  ]
+}

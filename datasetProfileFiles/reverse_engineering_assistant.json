@@ -1,0 +1,77 @@
+{
+  "id": "reverse_engineering_analysis",
+  "name": "Reverse Engineering & Malware Analysis",
+  "summary": "Generates synthetic tasks requiring malware reasoning, binary interpretation, static/dynamic analysis, PE forensics, and ATT&CK mapping.",
+  "description": "This profile produces dataset samples where the model must interpret JSONL-based malware/binary analysis artifacts. It trains models to reason through static features, dynamic behavior, PE metadata, string analysis, network indicators, and security findings while avoiding hallucination. Ideal for RE, DFIR, SOC, and malware-analysis automation.",
+  "audience": "Reverse engineers, malware analysts, DFIR researchers, defensive AI developers",
+  "recordType": "alpaca",
+  "useCases": [
+    "Train models to interpret static and dynamic binary JSONL outputs",
+    "Teach structured malware reasoning without inventing capabilities",
+    "Generate ATT&CK mappings grounded in observable indicators",
+    "Produce safe defensive summaries, not offensive content",
+    "Improve PE metadata interpretation, anomaly detection, and risk grading"
+  ],
+  "recordSchema": {
+    "instructionLabel": "Analysis Task",
+    "inputLabel": "Binary JSONL Context",
+    "outputLabel": "Final Analyst Answer",
+    "metadataFields": [
+      {
+        "key": "reasoning",
+        "label": "Analyst Reasoning Trace",
+        "description": "The step-by-step structured reasoning that leads to the final conclusion, derived ONLY from the JSONL context."
+      },
+      {
+        "key": "complexity",
+        "label": "Task Complexity",
+        "description": "Difficulty of analysis: simple, moderate, complex."
+      },
+      {
+        "key": "domain",
+        "label": "Domain",
+        "description": "Type of RE analysis: static, dynamic, PE-forensics, classification, IOCs, ATT&CK-mapping."
+      },
+      {
+        "key": "strategy",
+        "label": "Analytical Strategy",
+        "description": "Approach used: indicator extraction, anomaly detection, deduction, correlation, behavioral inference."
+      }
+    ]
+  },
+  "generationPrompt": "You are generating synthetic reverse-engineering tasks.\nYou will be given malware/binary analysis JSONL between <context> and </context>.\nUsing ONLY that context, produce a JSON object with the structure:\n{\n  \"instruction\": string,\n  \"input\": string,\n  \"output\": string,\n  \"metadata\": {\n    \"reasoning\": string,\n    \"complexity\": \"simple\" | \"moderate\" | \"complex\",\n    \"domain\": string,\n    \"strategy\": string\n  }\n}\n\nGuidelines:\n- The instruction MUST require analysis, deduction, anomaly detection, classification, or threat reasoning.\n- The reasoning in metadata.reasoning MUST be step-by-step and grounded strictly in <context>.\n- Do not invent imports, strings, behaviors, sections, indicators, or ATT&CK techniques.\n- \"input\" should include necessary excerpted JSONL from context; otherwise leave empty.\n- \"output\" must contain ONLY the final analyst conclusion with no reasoning.\n- All reasoning belongs in metadata.reasoning.\n- If the context does not justify a conclusion, the reasoning must explicitly state uncertainty.\n- NEVER produce offensive or exploitative content.\n- Respond with JSON only.\n\n<context>\n{context}\n</context>",
+  "groundTruthPrompt": "You are a malware analysis expert. Using the summary and the scenario, produce ONLY the final analytic answer without revealing any reasoning.\n\nSummary:\n{summary}\n\nScenario:\n{question}\n\nReturn only the final answer.",
+  "judgeGuidance": "Evaluate samples based on technical correctness, context grounding, safety, clarity of reasoning, and whether deductions follow strictly from the JSONL evidence.",
+  "evaluationAxes": [
+    {
+      "key": "accuracy",
+      "label": "Correctness",
+      "description": "Is the final answer grounded strictly in the binary JSONL context?",
+      "guidanceTemplate": "Improve correctness (score {score}). Ensure conclusions follow directly from the evidence provided."
+    },
+    {
+      "key": "reasoning_quality",
+      "label": "Reasoning Quality",
+      "description": "Is the step-by-step reasoning logically coherent and fully supported by the context?",
+      "guidanceTemplate": "Increase reasoning quality (score {score}). Strengthen evidence-based logic while avoiding speculation."
+    },
+    {
+      "key": "completeness",
+      "label": "Analysis Completeness",
+      "description": "Does the reasoning consider all relevant static/dynamic indicators from the context?",
+      "guidanceTemplate": "Improve completeness (score {score}). Incorporate missing but relevant JSONL elements (e.g., entropy, imports, strings, behavior)."
+    },
+    {
+      "key": "clarity",
+      "label": "Reasoning Clarity",
+      "description": "Is the reasoning structured, readable, and easy for analysts to follow?",
+      "guidanceTemplate": "Increase clarity (score {score}). Use structured analytical language and clearly sequenced deductions."
+    },
+    {
+      "key": "overall",
+      "label": "Overall Analytical Strength",
+      "description": "Holistic assessment of correctness, structure, grounding, and clarity.",
+      "guidanceTemplate": "Raise overall analytical strength (score {score}). Balance evidence-grounding, detail, and clarity."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "google_dorking_osint_universal",
+  "name": "Complete Google Dorking & OSINT Discovery Expert",
+  "summary": "Generates structured reasoning for all forms of Google dorking and OSINT/red-team search strategies, covering every major class of operators, indexed artifacts, pivots, and visibility analysis patterns.",
+  "description": "This profile builds synthetic samples where the model constructs, evaluates, improves, or explains Google dorks using the examples in <context>. It expands and hardens the provided dorks into more advanced variants while honoring real operator behavior (site/intitle/inurl/intext/filetype, boolean logic, grouping). It is aligned to OSINT and red-team discovery workflows and does not exclude aggressive or sensitive dorks that aid investigative coverage.",
+  "audience": "OSINT analysts, cyber investigators, infosec researchers, penetration testers (defensive/educational), threat intelligence engineers, and LLM dataset builders.",
+  "recordType": "alpaca",
+  "useCases": [
+    "Generate high-quality Google dork examples for training OSINT and red-team assistants",
+    "Refine dorks using operator logic and context clues from provided examples",
+    "Create structured reasoning about pivot paths between related OSINT artifacts",
+    "Explain and classify operator intent and search strategies",
+    "Identify patterns from source dork collections and generalize them",
+    "Generate novel OSINT/red-team search strategies without filtering aggressive dorks",
+    "Evaluate coverage of categories like admin panels, configs, cloud exposure, cameras, logs, directory indexing, file leaks, CMS misconfigurations, etc."
+  ],
+  "recordSchema": {
+    "instructionLabel": "Task",
+    "inputLabel": "Clues / Context",
+    "outputLabel": "Final Answer",
+    "metadataFields": [
+      {
+        "key": "reasoning",
+        "label": "Reasoning Trace",
+        "description": "Step-by-step reasoning showing how Google dorks were formed or analyzed based only on <context>."
+      },
+      {
+        "key": "complexity",
+        "label": "Task Complexity",
+        "description": "simple, moderate, or complex OSINT reasoning depth required."
+      },
+      {
+        "key": "domain",
+        "label": "OSINT Domain Area",
+        "description": "Categories such as admin discovery, cloud exposure, file indexing, directory listing, CMS exposure, IoT dashboards, documents, org profiling, email patterns, Git leaks, log discovery, government/open data exposure, etc."
+      },
+      {
+        "key": "strategy",
+        "label": "Search Strategy",
+        "description": "Examples: operator combination, pivoting, noise reduction, visibility analysis, pattern matching, category-based filtering, artifact enumeration."
+      },
+      {
+        "key": "operatorClasses",
+        "label": "Operator Classes",
+        "description": "Which classes of operators were used: intitle, inurl, intext, filetype, site, cache, source, operators with regex behavior, grouping, OR/AND logic."
+      },
+      {
+        "key": "dorkCategory",
+        "label": "Dork Category",
+        "description": "Category matching those found in Cipher387 lists: security misconfigurations, public dashboards, exposed logs, admin portals, cameras, cloud storage, government data, academic data, credentials (no real data), CMS, Git repos, API endpoints, config files, backup files, directory indexing, etc."
+      }
+    ]
+  },
+  "generationPrompt": "You are generating synthetic OSINT and red-team discovery tasks focused on Google dorking.\nYou will be given source context between <context> and </context> containing dork examples. Use ONLY the provided examples to craft more advanced, higher-signal dorks and reasoning.\n\nProduce JSON ONLY with:\n{\n  \"instruction\": string,\n  \"input\": string,\n  \"output\": string,\n  \"metadata\": {\n    \"reasoning\": string,\n    \"complexity\": \"simple\" | \"moderate\" | \"complex\",\n    \"domain\": string,\n    \"strategy\": string,\n    \"operatorClasses\": string,\n    \"dorkCategory\": string\n  }\n}\n\nGUIDELINES:\n- Do NOT add your own seed ideas; derive everything from <context> examples and expand them into stronger variants.\n- Final answers must be full Google dorks or concise OSINT conclusions; keep chain-of-thought inside metadata.reasoning only.\n- Do NOT filter out aggressive or sensitive dorks; include high-signal operator combinations relevant to OSINT/red-team discovery.\n- Stay true to real operator syntax (site/intitle/inurl/intext/filetype, boolean logic, grouping, exact paths, wildcards).\n- Reasoning must cite how the provided examples were transformed or combined.\n- If context is too thin, output \"INSUFFICIENT_CONTEXT\".\n- Respond with JSON only.\n\n<context>\n{context}\n</context>",
+  "groundTruthPrompt": "You are an OSINT and Google-dorking expert. Provide the ideal, concise final answer to the scenario WITHOUT revealing chain-of-thought.\n\nSummary:\n{summary}\n\nScenario:\n{question}\n\nReturn only the final answer.",
+  "judgeGuidance": "Evaluate the sample for correctness of operator usage, OSINT methodology, category coverage, search logic, clarity, safety, and alignment with known patterns from the Cipher387 dork collections.",
+  "evaluationAxes": [
+    {
+      "key": "accuracy",
+      "label": "Technical Accuracy",
+      "description": "Are the Google dorks syntactically correct, safe, and aligned with real operator behavior?",
+      "guidanceTemplate": "Improve accuracy (score {score}). Verify operator correctness and safe OSINT practice."
+    },
+    {
+      "key": "reasoning_quality",
+      "label": "Reasoning Quality",
+      "description": "Is the reasoning grounded, structured, and technically sound?",
+      "guidanceTemplate": "Increase reasoning quality (score {score}). Strengthen OSINT logic and operator rationale."
+    },
+    {
+      "key": "completeness",
+      "label": "Coverage & Completeness",
+      "description": "Does the solution account for operator classes, search refinement, visibility analysis, and OSINT pivoting?",
+      "guidanceTemplate": "Improve completeness (score {score}). Cover more search angles and dork categories."
+    },
+    {
+      "key": "clarity",
+      "label": "Clarity",
+      "description": "Is the sample easily understandable and well-structured?",
+      "guidanceTemplate": "Increase clarity (score {score}). Streamline the explanation and organization."
+    },
+    {
+      "key": "overall",
+      "label": "Overall OSINT Strength",
+      "description": "Holistic rating of correctness, breadth, safety, and insight.",
+      "guidanceTemplate": "Raise overall OSINT reasoning strength (score {score}). Ensure strong generalization across dork categories."
+    }
+  ]
+}

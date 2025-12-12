@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.dial-container {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    margin: 2rem auto;
+}
+
+.icon {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 2.5rem;
+    transition: all 0.3s ease-in-out;
+}
+
+.glow {
+    text-shadow: 0 0 15px #38bdf8, 0 0 25px #38bdf8;
+    transform: translate(-50%, -50%) scale(1.1);
+}

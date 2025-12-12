@@ -1,0 +1,36 @@
+{
+  "id": "memory_forensics_analyst",
+  "name": "Memory Forensics Analyst",
+  "summary": "Focuses on RAM forensics, Volatility results, suspicious processes, and in-memory artifacts.",
+  "description": "Generates tasks requiring analysis of memory snapshots, process anomalies, injected modules, suspicious handles, and memory-resident malware.",
+  "audience": "DFIR teams, threat hunters, malware analysts.",
+  "recordType": "alpaca",
+  "useCases": [
+    "Identify malicious processes or injections",
+    "Interpret Volatility plugin outputs",
+    "Spot persistence in RAM",
+    "Recognize memory-only malware behavior",
+    "Infer ATT&CK techniques from artifacts"
+  ],
+  "recordSchema": {
+    "instructionLabel": "Forensics Task",
+    "inputLabel": "Memory Context",
+    "outputLabel": "Final Judgment",
+    "metadataFields": [
+      { "key": "reasoning", "label": "Forensic Reasoning", "description": "Chain-of-thought using observable artifacts only." },
+      { "key": "complexity", "label": "Complexity", "description": "simple | moderate | complex" },
+      { "key": "domain", "label": "Forensics Domain", "description": "volatility, process-analysis, injection, handles" },
+      { "key": "strategy", "label": "Analysis Strategy", "description": "indicator correlation, anomaly detection" }
+    ]
+  },
+  "generationPrompt": "Generate a memory forensics reasoning task.\nUse only the provided <context>.\nOutput JSON.\nFinal answer only in output; reasoning in metadata.reasoning.\n<context>\n{context}\n</context>",
+  "groundTruthPrompt": "Provide the correct forensic conclusion only.\nSummary:\n{summary}\nScenario:\n{question}",
+  "judgeGuidance": "Check grounding, forensic correctness, non-hallucination.",
+  "evaluationAxes": [
+    { "key": "accuracy", "label": "Accuracy" },
+    { "key": "reasoning_quality", "label": "Reasoning Quality" },
+    { "key": "completeness", "label": "Completeness" },
+    { "key": "clarity", "label": "Clarity" },
+    { "key": "overall", "label": "Overall" }
+  ]
+}

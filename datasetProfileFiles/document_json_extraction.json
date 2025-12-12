@@ -1,0 +1,35 @@
+{
+  "id": "document_json_extraction",
+  "name": "Document → JSON Extraction Expert",
+  "summary": "Creates structured extraction tasks from unstructured documents.",
+  "description": "Designed for models that must turn messy text, logs, receipts, tables, notes, or mixed-format documents into valid structured JSON formats.",
+  "audience": "Data engineers, LLM RAG system builders.",
+  "recordType": "alpaca",
+  "useCases": [
+    "Extract entities, fields, or structured content",
+    "Normalize inconsistent logs",
+    "Convert documents to JSON schemas",
+    "Summarize documents into machine-usable representations"
+  ],
+  "recordSchema": {
+    "instructionLabel": "Extraction Task",
+    "inputLabel": "Document Context",
+    "outputLabel": "Extracted JSON",
+    "metadataFields": [
+      { "key": "reasoning", "label": "Extraction Reasoning", "description": "How structure was derived." },
+      { "key": "complexity", "label": "Complexity", "description": "simple | moderate | complex" },
+      { "key": "domain", "label": "Doc Domain", "description": "logs, receipts, invoices, notes, system output" },
+      { "key": "strategy", "label": "Extraction Strategy", "description": "parsing, tagging, normalization" }
+    ]
+  },
+  "generationPrompt": "You are generating document→JSON extraction tasks. Use only <context>. JSON only.\n<context>\n{context}\n</context>",
+  "groundTruthPrompt": "Return only the correct JSON extraction result.\n\nSummary:\n{summary}\nScenario:\n{question}",
+  "judgeGuidance": "Validate structure correctness and grounding.",
+  "evaluationAxes": [
+    { "key": "accuracy", "label": "Accuracy" },
+    { "key": "reasoning_quality", "label": "Reasoning Quality" },
+    { "key": "completeness", "label": "Completeness" },
+    { "key": "clarity", "label": "Clarity" },
+    { "key": "overall", "label": "Overall" }
+  ]
+}

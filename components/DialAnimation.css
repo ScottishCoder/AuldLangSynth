@@ -1,0 +1,51 @@
+.dial-container {
+  position: relative;
+  width: 300px;
+  height: 300px;
+}
+
+.dial-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.halo-ring {
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.dial-ball {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #00eaff;
+  box-shadow: 0 0 12px #00eaff, 0 0 24px #00d1ff;
+  pointer-events: none;
+  transform: translate(-100px, -100px);
+}
+
+.dial-trail {
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #00eaff22 0%, transparent 70%);
+  filter: blur(16px);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.dial-icon {
+  position: absolute;
+  transform: translate(-20px, -20px);
+  transition: filter 0.2s, transform 0.2s;
+}
+
+.dial-icon svg {
+  width: 40px;
+  height: 40px;
+  fill: #00eaff;
+  filter: drop-shadow(0 0 4px #00eaff);
+}

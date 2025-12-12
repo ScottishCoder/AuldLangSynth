@@ -1,0 +1,5 @@
+{
+  "name": "AuldLangSynth",
+  "description": "An interactive dashboard to upload PDFs, visualize text embeddings and their cosine similarity, and monitor the real-time generation of synthetic datasets based on the document content.",
+  "requestFramePermissions": []
+}

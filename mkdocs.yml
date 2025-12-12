@@ -1,0 +1,22 @@
+site_name: AuldLangSynth Docs
+site_description: AI-driven data studio documentation
+docs_dir: Docs
+theme:
+  name: readthedocs
+nav:
+  - Home: index.md
+  - Installation: INSTALLATION.md
+  - Overview: OVERVIEW.md
+  - Configuration: CONFIGURATION.md
+  - Usage Guides: USAGE.md
+  - Reverse Engineering: REVERSE_ENGINEERING.md
+  - Data Profiles: DATA_PROFILES.md
+  - API & Backend: API_BACKEND.md
+  - Embeddings & Qdrant: EMBEDDINGS_QDRANT.md
+  - Testing & Verification: TESTING.md
+  - Contributing: CONTRIBUTING.md
+  - Troubleshooting: TROUBLESHOOTING.md
+  - Uploading: UPLOADS.md
+  - App Pages: APP_PAGES.md
+  - Stratified Mix: STRATIFIED_MIX.md
+  - Close the Loop: CLOSE_THE_LOOP.md

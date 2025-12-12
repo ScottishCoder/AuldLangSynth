@@ -1,0 +1,36 @@
+{
+  "id": "threat_intel_pcap_analysis",
+  "name": "Threat Intelligence & PCAP Analysis",
+  "summary": "Trains network threat reasoning: beaconing detection, anomalous flows, protocol misuse, C2 patterns.",
+  "description": "Generates tasks involving reasoning over PCAP extracts, flow logs, network metadata, TLS fingerprints, and suspicious communication patterns.",
+  "audience": "SOC analysts, TI teams, IR responders.",
+  "recordType": "alpaca",
+  "useCases": [
+    "Diagnose beaconing patterns",
+    "Interpret suspicious TLS or HTTP requests",
+    "Identify lateral movement signals",
+    "Classify C2 patterns",
+    "Generate defensive recommendations"
+  ],
+  "recordSchema": {
+    "instructionLabel": "Network Task",
+    "inputLabel": "PCAP / Flow Context",
+    "outputLabel": "Final Assessment",
+    "metadataFields": [
+      { "key": "reasoning", "label": "Network Reasoning", "description": "Step-by-step network analysis." },
+      { "key": "complexity", "label": "Complexity", "description": "simple | moderate | complex" },
+      { "key": "domain", "label": "Network Domain", "description": "pcap, tls, dns, beaconing, anomalies" },
+      { "key": "strategy", "label": "Analysis Strategy", "description": "pattern analysis, anomaly detection" }
+    ]
+  },
+  "generationPrompt": "Generate a network threat analysis task using only <context>.\nJSON only.\n<meta reasoning rules>\n<context>\n{context}\n</context>",
+  "groundTruthPrompt": "Provide only the final threat-intel answer.\n\nSummary:\n{summary}\nScenario:\n{question}",
+  "judgeGuidance": "Checks correctness of network deductions.",
+  "evaluationAxes": [
+    { "key": "accuracy", "label": "Accuracy" },
+    { "key": "reasoning_quality", "label": "Reasoning Quality" },
+    { "key": "completeness", "label": "Completeness" },
+    { "key": "clarity", "label": "Clarity" },
+    { "key": "overall", "label": "Overall" }
+  ]
+}

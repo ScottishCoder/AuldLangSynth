@@ -1,0 +1,61 @@
+{
+  "id": "reasoning_mastery",
+  "name": "Reasoning Mastery",
+  "summary": "Develops complex reasoning and chain-of-thought capabilities.",
+  "description": "This profile generates data that requires the model to break down problems, think step-by-step, and explain its reasoning process. It's useful for tasks that involve logic, planning, and multi-step problem-solving.",
+  "audience": "Researchers",
+  "recordType": "alpaca",
+  "useCases": [
+    "Train a model to provide step-by-step reasoning",
+    "Improve logical deduction and problem decomposition",
+    "Teach models to justify answers with grounded rationale",
+    "Encourage deliberate thinking before final responses",
+    "Simulate chain-of-thought without leaking private datasets"
+  ],
+  "recordSchema": {
+    "instructionLabel": "Task",
+    "inputLabel": "Supporting Context",
+    "outputLabel": "Final Answer",
+    "metadataFields": [
+      { "key": "reasoning", "label": "Reasoning Trace", "description": "The structured thought or chain-of-thought that led to the final answer." },
+      { "key": "complexity", "label": "Task Complexity", "description": "Difficulty or depth of reasoning required (simple, moderate, complex)." },
+      { "key": "domain", "label": "Domain", "description": "Type of reasoning: math, logic, planning, ethics, coding, analysis, etc." },
+      { "key": "strategy", "label": "Strategy", "description": "The reasoning approach used (deduction, decomposition, comparison, constraint solving)." }
+    ]
+  },
+  "generationPrompt": "You are generating synthetic reasoning tasks.\nYou will be given source context between <context> and </context>.\nUsing ONLY that context, produce a JSON object with the structure:\n{\n  \"instruction\": string,\n  \"input\": string,\n  \"output\": string,\n  \"metadata\": {\n    \"reasoning\": string,\n    \"complexity\": \"simple\" | \"moderate\" | \"complex\",\n    \"domain\": string,\n    \"strategy\": string\n  }\n}\n\nGuidelines:\n- The instruction should require reasoning, deduction, or problem-solving.\n- The model must think step-by-step.\n- \"input\" should include additional context if needed; otherwise leave it empty.\n- \"output\" must contain ONLY the final answer — no reasoning.\n- All reasoning belongs in metadata.reasoning.\n- The reasoning MUST be grounded ONLY in <context>.\n- Do not hallucinate information not present.\n- Respond with JSON only.\n\n<context>\n{context}\n</context>",
+  "groundTruthPrompt": "You are a reasoning expert. Using the summary and the scenario, produce the ideal final answer WITHOUT revealing any chain-of-thought.\n\nSummary:\n{summary}\n\nScenario:\n{question}\n\nReturn only the final answer.",
+  "judgeGuidance": "Evaluate samples based on reasoning quality, correctness, grounding, clarity, and appropriateness of the reasoning strategy.",
+  "evaluationAxes": [
+    {
+      "key": "accuracy",
+      "label": "Correctness",
+      "description": "Is the final answer correct and grounded in the provided context?",
+      "guidanceTemplate": "Improve correctness (score {score}). Ensure the final answer strictly follows from the reasoning and context."
+    },
+    {
+      "key": "reasoning_quality",
+      "label": "Reasoning Quality",
+      "description": "Is the chain-of-thought coherent, structured, and logically sound?",
+      "guidanceTemplate": "Increase reasoning quality (score {score}). Strengthen step-by-step logic and avoid irrelevant branches."
+    },
+    {
+      "key": "completeness",
+      "label": "Solution Completeness",
+      "description": "Does the reasoning address all relevant aspects of the problem?",
+      "guidanceTemplate": "Improve completeness (score {score}). Cover all constraints and details present in the context."
+    },
+    {
+      "key": "clarity",
+      "label": "Reasoning Clarity",
+      "description": "Is the reasoning easy to follow and well-structured?",
+      "guidanceTemplate": "Increase clarity (score {score}). Use crisp step-by-step breakdowns and highlight key deductions."
+    },
+    {
+      "key": "overall",
+      "label": "Overall Reasoning Strength",
+      "description": "Holistic measure of correctness, reasoning depth, and clarity.",
+      "guidanceTemplate": "Raise overall reasoning strength (score {score}). Balance structure, depth, correctness, and clarity."
+    }
+  ]
+}
