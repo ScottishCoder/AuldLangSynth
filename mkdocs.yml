@@ -1,5 +1,6 @@
 site_name: AuldLangSynth Docs
 site_description: AI-driven data studio documentation
+site_url: https://scottishcoder.github.io/AuldLangSynth/
 docs_dir: Docs
 theme:
   name: readthedocs
