@@ -5,6 +5,13 @@
   "description": "Generates tasks requiring analysis of memory snapshots, process anomalies, injected modules, suspicious handles, and memory-resident malware.",
   "audience": "DFIR teams, threat hunters, malware analysts.",
   "recordType": "alpaca",
+  "topics": [
+    "volatility",
+    "process_analysis",
+    "injection",
+    "handles",
+    "att&ck"
+  ],
   "useCases": [
     "Identify malicious processes or injections",
     "Interpret Volatility plugin outputs",

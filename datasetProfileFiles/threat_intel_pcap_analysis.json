@@ -5,6 +5,14 @@
   "description": "Generates tasks involving reasoning over PCAP extracts, flow logs, network metadata, TLS fingerprints, and suspicious communication patterns.",
   "audience": "SOC analysts, TI teams, IR responders.",
   "recordType": "alpaca",
+  "topics": [
+    "pcap",
+    "dns",
+    "tls",
+    "beaconing",
+    "c2",
+    "anomalies"
+  ],
   "useCases": [
     "Diagnose beaconing patterns",
     "Interpret suspicious TLS or HTTP requests",

@@ -5,6 +5,13 @@
   "description": "Trains a model to reason about REST, GraphQL, RPC, OpenAPI design, versioning, schema consistency, error handling, and integration correctness.",
   "audience": "Backend engineers, architects, API designers.",
   "recordType": "alpaca",
+  "topics": [
+    "rest",
+    "graphql",
+    "openapi",
+    "versioning",
+    "errors"
+  ],
   "useCases": [
     "Evaluate API schema quality",
     "Fix breaking schema inconsistencies",

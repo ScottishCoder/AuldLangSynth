@@ -5,6 +5,14 @@
   "description": "This profile generates synthetic data for UX reasoning, usability diagnosis, interaction flaws, layout problems, accessibility gaps, and heuristic evaluations following Nielsen and modern product design practices.",
   "audience": "UI/UX designers, frontend engineers, product teams.",
   "recordType": "alpaca",
+  "topics": [
+    "heuristics",
+    "usability",
+    "interaction",
+    "accessibility",
+    "navigation",
+    "visual_hierarchy"
+  ],
   "useCases": [
     "Teach models to evaluate UI quality using UX heuristics",
     "Generate expert-level usability critiques",

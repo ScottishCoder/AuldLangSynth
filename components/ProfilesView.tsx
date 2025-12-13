@@ -48,6 +48,7 @@ const initialBuilderState = {
     description: '',
     audience: '',
     useCases: '',
+    topics: '',
     instructionLabel: 'Instruction',
     inputLabel: 'Input',
     outputLabel: 'Response',
@@ -82,6 +83,7 @@ const ProfilesView: React.FC = () => {
         customId: 'profile-builder-custom-id',
         audience: 'profile-builder-audience',
         useCases: 'profile-builder-use-cases',
+        topics: 'profile-builder-topics',
         instructionLabel: 'profile-builder-instruction-label',
         outputLabel: 'profile-builder-output-label',
         inputLabel: 'profile-builder-input-label',
@@ -155,6 +157,7 @@ const ProfilesView: React.FC = () => {
             if (!id) throw new Error('Provide either an ID or a name to derive the ID.');
             const useCases = normalizeUseCases(builder.useCases);
             if (useCases.length === 0) throw new Error('Enter at least one use case.');
+            const topics = normalizeUseCases(builder.topics);
 
             const metadataFields = parseJsonField(builder.metadataJson, []);
             const evaluationAxes = parseJsonField(builder.evaluationJson, []);
@@ -166,6 +169,7 @@ const ProfilesView: React.FC = () => {
                 description: builder.description.trim(),
                 audience: builder.audience.trim(),
                 useCases,
+                topics: topics.length > 0 ? topics : undefined,
                 recordType: 'alpaca',
                 recordSchema: {
                     instructionLabel: builder.instructionLabel.trim() || 'Instruction',
@@ -335,6 +339,17 @@ const ProfilesView: React.FC = () => {
                                     className="w-full mt-1 rounded-md bg-gray-800 border border-gray-700 p-2 text-sm text-white h-20"
                                     placeholder="e.g. Threat briefings&#10;Purple-team reports"
                                     required
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor={builderFieldIds.topics} className="text-xs uppercase tracking-wide text-gray-400">Topics (optional; newline or comma separated)</label>
+                                <textarea
+                                    id={builderFieldIds.topics}
+                                    name="topics"
+                                    value={builder.topics}
+                                    onChange={e => handleBuilderChange('topics', e.target.value)}
+                                    className="w-full mt-1 rounded-md bg-gray-800 border border-gray-700 p-2 text-sm text-white h-20"
+                                    placeholder="e.g. analytics&#10;governance&#10;performance"
                                 />
                             </div>
                         </div>

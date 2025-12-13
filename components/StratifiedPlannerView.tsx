@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../store/useAppStore';
-import type { DatasetRecord } from '../types';
+import { getDatasetProfile } from '../data/datasetProfiles';
+import type { DatasetRecord, DatasetProfile } from '../types';
 
 type AxisKey = 'length' | 'domain' | 'difficulty';
 type TargetConfig = Record<AxisKey, Record<string, number>>;
@@ -12,6 +13,7 @@ const DEFAULT_TARGETS: TargetConfig = {
 };
 
 const STORAGE_KEY = 'stratified-targets';
+const buildStorageKey = (profileId: string) => `${STORAGE_KEY}-${profileId || 'default'}`;
 
 const clamp = (value: number) => Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
 
@@ -42,35 +44,102 @@ const getDifficulty = (record: DatasetRecord): string => {
     return (record as any)?.metadata?.difficulty || 'unlabeled';
 };
 
+const buildDomainTargets = (profile: DatasetProfile | null, records: DatasetRecord[]): Record<string, number> => {
+    const fromTopics = profile?.topics && profile.topics.length > 0
+        ? profile.topics.map(topic => topic.toString().toLowerCase())
+        : null;
+    if (fromTopics) {
+        const even = 100 / fromTopics.length;
+        return fromTopics.reduce<Record<string, number>>((acc, key) => {
+            acc[key] = Number(even.toFixed(2));
+            return acc;
+        }, {});
+    }
+
+    const domainCounts: Record<string, number> = {};
+    records.forEach(record => {
+        const domainKey = getDomain(record).toString().toLowerCase();
+        domainCounts[domainKey] = (domainCounts[domainKey] || 0) + 1;
+    });
+    const domainKeys = Object.keys(domainCounts);
+    if (domainKeys.length === 0) return DEFAULT_TARGETS.domain;
+
+    const evenSplit = domainKeys.reduce<Record<string, number>>((acc, key) => {
+        acc[key] = Number((100 / domainKeys.length).toFixed(2));
+        return acc;
+    }, {});
+
+    return evenSplit;
+};
+
 export const StratifiedPlannerView: React.FC = () => {
     const dataset = useAppStore(state => state.dataset);
+    const datasetProfileId = useAppStore(state => state.datasetProfileId);
     const updateConfig = useAppStore(state => state.updateConfig);
     const autoInject = useAppStore(state => state.config.autoInjectStrataPrompt ?? false);
     const lastHint = useAppStore(state => state.config.stratifiedNextAsk ?? '');
 
-    const [targets, setTargets] = useState<TargetConfig>(() => {
-        if (typeof window === 'undefined') return DEFAULT_TARGETS;
-        try {
-            const raw = window.localStorage.getItem(STORAGE_KEY);
-            if (!raw) return DEFAULT_TARGETS;
-            const parsed = JSON.parse(raw);
-            return { ...DEFAULT_TARGETS, ...parsed };
-        } catch {
-            return DEFAULT_TARGETS;
-        }
-    });
+    const filteredDataset = useMemo(() => {
+        return dataset.filter(record => (record as any)?.profileId === datasetProfileId);
+    }, [dataset, datasetProfileId]);
+
+    const storageKey = useMemo(() => buildStorageKey(String(datasetProfileId ?? 'default')), [datasetProfileId]);
+
+    const [targets, setTargets] = useState<TargetConfig>(DEFAULT_TARGETS);
+    const [hasCustomTargets, setHasCustomTargets] = useState<boolean>(false);
     const [promptPreview, setPromptPreview] = useState<string>('');
     const [autoInjectEnabled, setAutoInjectEnabled] = useState<boolean>(autoInject);
+    const activeProfile = useMemo(() => getDatasetProfile(datasetProfileId), [datasetProfileId]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        try {
+            const raw = window.localStorage.getItem(storageKey);
+            if (!raw) {
+                setTargets({
+                    ...DEFAULT_TARGETS,
+                    domain: buildDomainTargets(activeProfile, filteredDataset),
+                });
+                setHasCustomTargets(false);
+                return;
+            }
+            const parsed = JSON.parse(raw);
+            setTargets({ ...DEFAULT_TARGETS, ...parsed });
+            setHasCustomTargets(true);
+        } catch {
+            setTargets({
+                ...DEFAULT_TARGETS,
+                domain: buildDomainTargets(activeProfile, filteredDataset),
+            });
+            setHasCustomTargets(false);
+        }
+    }, [storageKey, filteredDataset, activeProfile]);
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(targets));
+            window.localStorage.setItem(storageKey, JSON.stringify(targets));
         }
-    }, [targets]);
+    }, [targets, storageKey]);
 
     useEffect(() => {
         setAutoInjectEnabled(autoInject);
     }, [autoInject]);
+
+    useEffect(() => {
+        if (hasCustomTargets) return;
+        if (!filteredDataset.length && !(activeProfile?.topics?.length)) return;
+        const dynamicDefaults = {
+            ...DEFAULT_TARGETS,
+            domain: buildDomainTargets(activeProfile, filteredDataset),
+        };
+        const currentDomain = targets.domain;
+        const nextDomain = dynamicDefaults.domain;
+        const sameKeys = Object.keys(currentDomain).length === Object.keys(nextDomain).length &&
+            Object.keys(currentDomain).every(key => Math.abs((currentDomain[key] ?? 0) - (nextDomain[key] ?? 0)) < 0.001);
+        if (!sameKeys) {
+            setTargets(prev => ({ ...prev, domain: nextDomain }));
+        }
+    }, [filteredDataset, hasCustomTargets, targets.domain, activeProfile]);
 
     const stats = useMemo(() => {
         const totals: Record<AxisKey, Record<string, number>> = {
@@ -78,7 +147,7 @@ export const StratifiedPlannerView: React.FC = () => {
             domain: {},
             difficulty: {},
         };
-        dataset.forEach(record => {
+        filteredDataset.forEach(record => {
             const lengthBucket = bucketLength(record);
             totals.length[lengthBucket] = (totals.length[lengthBucket] || 0) + 1;
 
@@ -88,7 +157,7 @@ export const StratifiedPlannerView: React.FC = () => {
             const difficulty = getDifficulty(record).toString().toLowerCase();
             totals.difficulty[difficulty] = (totals.difficulty[difficulty] || 0) + 1;
         });
-        const totalRecords = dataset.length || 1;
+        const totalRecords = filteredDataset.length || 1;
         const toPercent = (counts: Record<string, number>) =>
             Object.fromEntries(
                 Object.entries(counts).map(([k, v]) => [k, Number(((v / totalRecords) * 100).toFixed(2))])
@@ -101,7 +170,7 @@ export const StratifiedPlannerView: React.FC = () => {
                 difficulty: toPercent(totals.difficulty),
             },
         };
-    }, [dataset]);
+    }, [filteredDataset]);
 
     const computeGaps = (axis: AxisKey) => {
         const desired = targets[axis];
@@ -148,7 +217,7 @@ export const StratifiedPlannerView: React.FC = () => {
     useEffect(() => {
         recomputePrompt();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [dataset, targets]);
+    }, [filteredDataset, targets]);
 
     useEffect(() => {
         if (promptPreview && promptPreview !== lastHint) {
@@ -158,6 +227,7 @@ export const StratifiedPlannerView: React.FC = () => {
     }, [promptPreview]);
 
     const handleTargetChange = (axis: AxisKey, bucket: string, value: number) => {
+        setHasCustomTargets(true);
         setTargets(prev => ({
             ...prev,
             [axis]: {
@@ -241,7 +311,7 @@ export const StratifiedPlannerView: React.FC = () => {
                     </p>
                 </div>
                 <div className="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm text-gray-200">
-                    Dataset size: <span className="font-semibold text-white">{dataset.length.toLocaleString()}</span> records
+                    Dataset size: <span className="font-semibold text-white">{filteredDataset.length.toLocaleString()}</span> records
                 </div>
             </header>
 

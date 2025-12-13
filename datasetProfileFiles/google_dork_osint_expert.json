@@ -5,6 +5,13 @@
   "description": "This profile builds synthetic samples where the model constructs, evaluates, improves, or explains Google dorks using the examples in <context>. It expands and hardens the provided dorks into more advanced variants while honoring real operator behavior (site/intitle/inurl/intext/filetype, boolean logic, grouping). It is aligned to OSINT and red-team discovery workflows and does not exclude aggressive or sensitive dorks that aid investigative coverage.",
   "audience": "OSINT analysts, cyber investigators, infosec researchers, penetration testers (defensive/educational), threat intelligence engineers, and LLM dataset builders.",
   "recordType": "alpaca",
+  "topics": [
+    "google_dorks",
+    "osint",
+    "operators",
+    "pivots",
+    "discovery"
+  ],
   "useCases": [
     "Generate high-quality Google dork examples for training OSINT and red-team assistants",
     "Refine dorks using operator logic and context clues from provided examples",

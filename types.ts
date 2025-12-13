@@ -68,6 +68,7 @@ export interface DatasetProfile {
   audience: string;
   useCases: string[];
   recordType: 'alpaca' | 'conversation';
+  topics?: string[];
   recordSchema: {
     instructionLabel: string;
     inputLabel?: string;

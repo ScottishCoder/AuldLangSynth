@@ -5,6 +5,14 @@
   "description": "Ideal for generating synthetic DevOps and systems engineering problems involving Linux internals, Docker, Kubernetes, cloud infra, service failures, resource constraints, and observability.",
   "audience": "SREs, DevOps engineers, platform engineers.",
   "recordType": "alpaca",
+  "topics": [
+    "linux",
+    "docker",
+    "kubernetes",
+    "ci_cd",
+    "observability",
+    "networking"
+  ],
   "useCases": [
     "Analyze logs and diagnose system errors",
     "Explain infrastructure failures",

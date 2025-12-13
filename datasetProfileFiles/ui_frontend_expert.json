@@ -5,6 +5,14 @@
   "description": "This profile produces synthetic dataset samples where the model analyzes, critiques, or produces UI/UX patterns using web technologies such as React, TypeScript, CSS, Tailwind, and common frontend frameworks. It emphasizes structured reasoning about component structure, state management, styling, semantics, and responsive design while keeping final answers clean and reasoning hidden.",
   "audience": "Frontend engineers, UI/UX designers, full-stack developers, and LLM design-tool creators.",
   "recordType": "alpaca",
+  "topics": [
+    "react",
+    "typescript",
+    "css",
+    "layout",
+    "accessibility",
+    "components"
+  ],
   "useCases": [
     "Teach the model to produce clean, idiomatic React/TypeScript code",
     "Train reasoning about component decomposition, props, state, and architecture",

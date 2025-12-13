@@ -32,6 +32,14 @@
   "description": "Generates tasks requiring reasoning about frontend, backend, database design, API behavior, deployment, state management, architectural choices, and full-stack debugging.",
   "audience": "Full-stack developers, software engineers, architects.",
   "recordType": "alpaca",
+  "topics": [
+    "frontend",
+    "backend",
+    "api",
+    "databases",
+    "architecture",
+    "devops"
+  ],
   "useCases": [
     "Train reasoning about full-stack workflows",
     "Model backend/frontend interaction",
@@ -72,6 +80,7 @@
 - **Audience:** Full-stack developers, software engineers, architects.  
 - **Record Type:** alpaca  
 - **Use Cases:** Train reasoning about full-stack workflows; Model backend/frontend interaction; Debug end-to-end system behavior; Design scalable architectures; Analyze data flow and API correctness.  
+- **Topics:** frontend; backend; api; databases; architecture; devops.  
 - **Instruction Label:** Engineering Task  
 - **Input Label:** System Context  
 - **Output Label:** Final Answer  

@@ -5,6 +5,13 @@
   "description": "This profile produces dataset samples where the model must interpret JSONL-based malware/binary analysis artifacts. It trains models to reason through static features, dynamic behavior, PE metadata, string analysis, network indicators, and security findings while avoiding hallucination. Ideal for RE, DFIR, SOC, and malware-analysis automation.",
   "audience": "Reverse engineers, malware analysts, DFIR researchers, defensive AI developers",
   "recordType": "alpaca",
+  "topics": [
+    "static",
+    "dynamic",
+    "pe_forensics",
+    "ioc",
+    "att&ck"
+  ],
   "useCases": [
     "Train models to interpret static and dynamic binary JSONL outputs",
     "Teach structured malware reasoning without inventing capabilities",

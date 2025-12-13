@@ -5,6 +5,13 @@
   "description": "This profile generates data that requires the model to break down problems, think step-by-step, and explain its reasoning process. It's useful for tasks that involve logic, planning, and multi-step problem-solving.",
   "audience": "Researchers",
   "recordType": "alpaca",
+  "topics": [
+    "logic",
+    "planning",
+    "math",
+    "analysis",
+    "deduction"
+  ],
   "useCases": [
     "Train a model to provide step-by-step reasoning",
     "Improve logical deduction and problem decomposition",

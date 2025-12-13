@@ -5,6 +5,13 @@
   "description": "Designed for models that must turn messy text, logs, receipts, tables, notes, or mixed-format documents into valid structured JSON formats.",
   "audience": "Data engineers, LLM RAG system builders.",
   "recordType": "alpaca",
+  "topics": [
+    "extraction",
+    "normalization",
+    "logs",
+    "receipts",
+    "tables"
+  ],
   "useCases": [
     "Extract entities, fields, or structured content",
     "Normalize inconsistent logs",
