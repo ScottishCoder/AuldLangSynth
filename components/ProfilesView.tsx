@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../store/useAppStore';
 import { DatasetProfile } from '../types';
 import { PlusIcon, TrashIcon, UploadIcon } from './Icons';
 import AnimatedNotice from './AnimatedNotice';
+import { DATASET_PROFILE_LIST } from '../data/datasetProfiles';
 
 interface StatusMessage {
     type: 'success' | 'error';
@@ -73,10 +74,20 @@ const ProfilesView: React.FC = () => {
     const addCustomProfile = useAppStore(state => state.addCustomProfile);
     const removeCustomProfile = useAppStore(state => state.removeCustomProfile);
 
+    const allTemplates = useMemo(() => {
+        const seen = new Set<string>();
+        return [...DATASET_PROFILE_LIST, ...customProfiles].filter(profile => {
+            if (!profile?.id || seen.has(profile.id)) return false;
+            seen.add(profile.id);
+            return true;
+        });
+    }, [customProfiles]);
+
     const [builder, setBuilder] = useState(initialBuilderState);
     const [builderStatus, setBuilderStatus] = useState<StatusMessage | null>(null);
     const [uploadStatus, setUploadStatus] = useState<StatusMessage | null>(null);
     const [isImporting, setIsImporting] = useState(false);
+    const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
     const templateUploadInputId = 'profile-template-upload';
     const builderFieldIds = {
         name: 'profile-builder-name',
@@ -96,8 +107,45 @@ const ProfilesView: React.FC = () => {
         judgeGuidance: 'profile-builder-judge-guidance',
     } as const;
 
+    useEffect(() => {
+        if (!selectedTemplateId && allTemplates.length > 0) {
+            setSelectedTemplateId(allTemplates[0].id);
+        }
+    }, [allTemplates, selectedTemplateId]);
+
     const resetBuilder = () => {
         setBuilder(initialBuilderState);
+    };
+
+    const hydrateBuilderFromProfile = (profile: DatasetProfile) => {
+        try {
+            setBuilder({
+                id: profile.id,
+                name: profile.name,
+                summary: profile.summary,
+                description: profile.description,
+                audience: profile.audience,
+                useCases: (profile.useCases || []).join('\n'),
+                topics: (profile.topics || []).join('\n'),
+                instructionLabel: profile.recordSchema.instructionLabel,
+                inputLabel: profile.recordSchema.inputLabel ?? '',
+                outputLabel: profile.recordSchema.outputLabel,
+                metadataJson: JSON.stringify(profile.recordSchema.metadataFields ?? [], null, 2),
+                evaluationJson: JSON.stringify(profile.evaluationAxes ?? [], null, 2),
+                generationPrompt: profile.generationPrompt,
+                groundTruthPrompt: profile.groundTruthPrompt,
+                judgeGuidance: profile.judgeGuidance,
+            });
+            setBuilderStatus({
+                type: 'success',
+                message: `Loaded template "${profile.name}" into the builder. Edit and save to update.`,
+            });
+        } catch (error) {
+            setBuilderStatus({
+                type: 'error',
+                message: error instanceof Error ? error.message : 'Unable to load template.',
+            });
+        }
     };
 
     const parseJsonField = <T,>(value: string, fallback: T): T => {
@@ -278,6 +326,45 @@ const ProfilesView: React.FC = () => {
                             {uploadStatus.message}
                         </AnimatedNotice>
                     )}
+                </div>
+
+                <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 space-y-4">
+                    <h3 className="text-lg font-semibold text-white">Current Template Chosen</h3>
+                    <p className="text-sm text-gray-400">Load any template (built-in or custom) into the builder to edit and save.</p>
+                    <div className="grid gap-3 md:grid-cols-[2fr,1fr] items-end">
+                        <div className="space-y-2">
+                            <label htmlFor="current-template-select" className="text-xs uppercase tracking-wide text-gray-400">Template</label>
+                            <select
+                                id="current-template-select"
+                                value={selectedTemplateId}
+                                onChange={e => setSelectedTemplateId(e.target.value)}
+                                className="w-full bg-gray-800 border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            >
+                                {allTemplates.map(template => (
+                                    <option key={template.id} value={template.id}>
+                                        {template.name} ({template.id})
+                                    </option>
+                                ))}
+                            </select>
+                            <p className="text-xs text-gray-500">Editing a built-in will save it as a custom profile with the same ID.</p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const profile = allTemplates.find(t => t.id === selectedTemplateId);
+                                if (!profile) {
+                                    setBuilderStatus({ type: 'error', message: 'Select a template to load.' });
+                                    return;
+                                }
+                                hydrateBuilderFromProfile(profile);
+                            }}
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={!selectedTemplateId}
+                        >
+                            <PlusIcon className="w-4 h-4" />
+                            Load into Builder
+                        </button>
+                    </div>
                 </div>
 
                 <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 space-y-4">
