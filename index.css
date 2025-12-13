@@ -2,6 +2,284 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+    --bg-900: #111827;
+    --bg-800: #1f2937;
+    --bg-700: #374151;
+    --border-700: #374151;
+    --accent-500: #4f46e5;
+    --accent-600: #4338ca;
+    --accent-200: #c7d2fe;
+    --accent-300: #a5b4fc;
+    --accent-400: #818cf8;
+}
+
+.theme-sunset {
+    --accent-500: #f97316;
+    --accent-600: #ea580c;
+    --accent-200: #fed7aa;
+    --accent-300: #fdba74;
+    --accent-400: #fb923c;
+    --bg-900: #1f130d;
+    --bg-800: #2a1c13;
+    --bg-700: #3a2418;
+    --border-700: #4a2e1d;
+}
+
+.theme-emerald {
+    --accent-500: #10b981;
+    --accent-600: #059669;
+    --accent-200: #a7f3d0;
+    --accent-300: #6ee7b7;
+    --accent-400: #34d399;
+    --bg-900: #0d1c16;
+    --bg-800: #11261d;
+    --bg-700: #1b3328;
+    --border-700: #234133;
+}
+
+.theme-ocean {
+    --accent-500: #0ea5e9;
+    --accent-600: #0284c7;
+    --accent-200: #bae6fd;
+    --accent-300: #7dd3fc;
+    --accent-400: #38bdf8;
+    --bg-900: #0b1720;
+    --bg-800: #0f1f2b;
+    --bg-700: #163247;
+    --border-700: #1d3d56;
+}
+
+.theme-rose {
+    --accent-500: #ec4899;
+    --accent-600: #db2777;
+    --accent-200: #fbcfe8;
+    --accent-300: #f9a8d4;
+    --accent-400: #f472b6;
+    --bg-900: #1a0f16;
+    --bg-800: #221220;
+    --bg-700: #2f1c2d;
+    --border-700: #3a2337;
+}
+
+.theme-slate {
+    --accent-500: #94a3b8;
+    --accent-600: #64748b;
+    --accent-200: #e2e8f0;
+    --accent-300: #cbd5e1;
+    --accent-400: #94a3b8;
+    --bg-900: #0f172a;
+    --bg-800: #111827;
+    --bg-700: #1f2937;
+    --border-700: #334155;
+}
+
+.theme-amber {
+    --accent-500: #f59e0b;
+    --accent-600: #d97706;
+    --accent-200: #fde68a;
+    --accent-300: #fcd34d;
+    --accent-400: #fbbf24;
+    --bg-900: #1a1207;
+    --bg-800: #231808;
+    --bg-700: #2f1e0a;
+    --border-700: #3a250c;
+}
+
+.theme-violet {
+    --accent-500: #8b5cf6;
+    --accent-600: #7c3aed;
+    --accent-200: #ddd6fe;
+    --accent-300: #c4b5fd;
+    --accent-400: #a78bfa;
+    --bg-900: #120f1a;
+    --bg-800: #181526;
+    --bg-700: #221c36;
+    --border-700: #2c2445;
+}
+
+.theme-teal {
+    --accent-500: #14b8a6;
+    --accent-600: #0d9488;
+    --accent-200: #99f6e4;
+    --accent-300: #5eead4;
+    --accent-400: #2dd4bf;
+    --bg-900: #0b1615;
+    --bg-800: #0f1d1b;
+    --bg-700: #152c28;
+    --border-700: #1c3832;
+}
+
+.theme-mono {
+    --accent-500: #9ca3af;
+    --accent-600: #6b7280;
+    --accent-200: #e5e7eb;
+    --accent-300: #d1d5db;
+    --accent-400: #9ca3af;
+    --bg-900: #0f1115;
+    --bg-800: #14161c;
+    --bg-700: #1c1f26;
+    --border-700: #252a33;
+}
+
+/* Override common surfaces */
+.theme-sunset .bg-gray-900,
+.theme-emerald .bg-gray-900,
+.theme-ocean .bg-gray-900,
+.theme-rose .bg-gray-900,
+.theme-slate .bg-gray-900,
+.theme-amber .bg-gray-900,
+.theme-violet .bg-gray-900,
+.theme-teal .bg-gray-900,
+.theme-mono .bg-gray-900 {
+    background-color: var(--bg-900) !important;
+}
+.theme-sunset .bg-gray-800,
+.theme-emerald .bg-gray-800,
+.theme-ocean .bg-gray-800,
+.theme-rose .bg-gray-800,
+.theme-slate .bg-gray-800,
+.theme-amber .bg-gray-800,
+.theme-violet .bg-gray-800,
+.theme-teal .bg-gray-800,
+.theme-mono .bg-gray-800 {
+    background-color: var(--bg-800) !important;
+}
+.theme-sunset .bg-gray-700,
+.theme-emerald .bg-gray-700,
+.theme-ocean .bg-gray-700,
+.theme-rose .bg-gray-700,
+.theme-slate .bg-gray-700,
+.theme-amber .bg-gray-700,
+.theme-violet .bg-gray-700,
+.theme-teal .bg-gray-700,
+.theme-mono .bg-gray-700 {
+    background-color: var(--bg-700) !important;
+}
+.theme-sunset .border-gray-700,
+.theme-emerald .border-gray-700,
+.theme-ocean .border-gray-700,
+.theme-rose .border-gray-700,
+.theme-slate .border-gray-700,
+.theme-amber .border-gray-700,
+.theme-violet .border-gray-700,
+.theme-teal .border-gray-700,
+.theme-mono .border-gray-700 {
+    border-color: var(--border-700) !important;
+}
+
+/* Override primary indigo accents when a theme class is present */
+.theme-sunset .bg-indigo-600,
+.theme-emerald .bg-indigo-600,
+.theme-ocean .bg-indigo-600,
+.theme-rose .bg-indigo-600,
+.theme-slate .bg-indigo-600,
+.theme-amber .bg-indigo-600,
+.theme-violet .bg-indigo-600,
+.theme-teal .bg-indigo-600,
+.theme-mono .bg-indigo-600 {
+    background-color: var(--accent-500) !important;
+}
+.theme-sunset .bg-indigo-700,
+.theme-emerald .bg-indigo-700,
+.theme-ocean .bg-indigo-700,
+.theme-rose .bg-indigo-700,
+.theme-slate .bg-indigo-700,
+.theme-amber .bg-indigo-700,
+.theme-violet .bg-indigo-700,
+.theme-teal .bg-indigo-700,
+.theme-mono .bg-indigo-700 {
+    background-color: var(--accent-600) !important;
+}
+.theme-sunset .text-indigo-200,
+.theme-emerald .text-indigo-200,
+.theme-ocean .text-indigo-200,
+.theme-rose .text-indigo-200,
+.theme-slate .text-indigo-200,
+.theme-amber .text-indigo-200,
+.theme-violet .text-indigo-200,
+.theme-teal .text-indigo-200,
+.theme-mono .text-indigo-200 {
+    color: var(--accent-200) !important;
+}
+.theme-sunset .text-indigo-300,
+.theme-emerald .text-indigo-300,
+.theme-ocean .text-indigo-300,
+.theme-rose .text-indigo-300,
+.theme-slate .text-indigo-300,
+.theme-amber .text-indigo-300,
+.theme-violet .text-indigo-300,
+.theme-teal .text-indigo-300,
+.theme-mono .text-indigo-300 {
+    color: var(--accent-300) !important;
+}
+.theme-sunset .text-indigo-400,
+.theme-emerald .text-indigo-400,
+.theme-ocean .text-indigo-400,
+.theme-rose .text-indigo-400,
+.theme-slate .text-indigo-400,
+.theme-amber .text-indigo-400,
+.theme-violet .text-indigo-400,
+.theme-teal .text-indigo-400,
+.theme-mono .text-indigo-400 {
+    color: var(--accent-400) !important;
+}
+.theme-sunset .border-indigo-500,
+.theme-emerald .border-indigo-500,
+.theme-ocean .border-indigo-500,
+.theme-rose .border-indigo-500,
+.theme-slate .border-indigo-500,
+.theme-amber .border-indigo-500,
+.theme-violet .border-indigo-500,
+.theme-teal .border-indigo-500,
+.theme-mono .border-indigo-500 {
+    border-color: var(--accent-500) !important;
+}
+.theme-sunset .shadow-indigo-500\/20,
+.theme-emerald .shadow-indigo-500\/20,
+.theme-ocean .shadow-indigo-500\/20,
+.theme-rose .shadow-indigo-500\/20,
+.theme-slate .shadow-indigo-500\/20,
+.theme-amber .shadow-indigo-500\/20,
+.theme-violet .shadow-indigo-500\/20,
+.theme-teal .shadow-indigo-500\/20,
+.theme-mono .shadow-indigo-500\/20 {
+    box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--accent-500) 20%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--accent-500) 20%, transparent) !important;
+}
+.theme-sunset .ring-indigo-500,
+.theme-emerald .ring-indigo-500,
+.theme-ocean .ring-indigo-500,
+.theme-rose .ring-indigo-500,
+.theme-slate .ring-indigo-500,
+.theme-amber .ring-indigo-500,
+.theme-violet .ring-indigo-500,
+.theme-teal .ring-indigo-500,
+.theme-mono .ring-indigo-500 {
+    --tw-ring-color: var(--accent-500) !important;
+}
+.theme-sunset .focus\:ring-indigo-500:focus,
+.theme-emerald .focus\:ring-indigo-500:focus,
+.theme-ocean .focus\:ring-indigo-500:focus,
+.theme-rose .focus\:ring-indigo-500:focus,
+.theme-slate .focus\:ring-indigo-500:focus,
+.theme-amber .focus\:ring-indigo-500:focus,
+.theme-violet .focus\:ring-indigo-500:focus,
+.theme-teal .focus\:ring-indigo-500:focus,
+.theme-mono .focus\:ring-indigo-500:focus {
+    --tw-ring-color: var(--accent-500) !important;
+}
+.theme-sunset .accent-indigo-500,
+.theme-emerald .accent-indigo-500,
+.theme-ocean .accent-indigo-500,
+.theme-rose .accent-indigo-500,
+.theme-slate .accent-indigo-500,
+.theme-amber .accent-indigo-500,
+.theme-violet .accent-indigo-500,
+.theme-teal .accent-indigo-500,
+.theme-mono .accent-indigo-500 {
+    accent-color: var(--accent-500) !important;
+}
+
 .dial-container {
     position: relative;
     width: 320px;

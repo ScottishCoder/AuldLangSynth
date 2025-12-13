@@ -227,7 +227,17 @@ export interface AppConfig {
   datasetProfileId?: DatasetProfileId;
 }
 
-export type ThemeId = 'midnight' | 'sunset' | 'emerald';
+export type ThemeId =
+  | 'midnight'
+  | 'sunset'
+  | 'emerald'
+  | 'ocean'
+  | 'rose'
+  | 'slate'
+  | 'amber'
+  | 'violet'
+  | 'teal'
+  | 'mono';
 
 export type ChunkingMode = 'standard' | 'semantic';
 
