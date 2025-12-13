@@ -1391,12 +1391,12 @@ Return the analyst walkthrough only.`,
     tool_calling: {
         id: 'tool_calling',
         name: 'Tool Invocation Planner',
-        summary: 'Function-call style datasets that teach the assistant to pick tools, craft arguments, and validate results.',
-    description: 'Grounds decisions in context so the model learns when and how to call structured tools or APIs.',
-    audience: 'Teams building agentic assistants with tool-use orchestration.',
-    recordType: 'alpaca',
-    topics: ['tool_selection', 'argumentation', 'validation', 'fallbacks', 'multi_step_plans'],
-    useCases: [
+        summary: 'Function-call style datasets that teach the assistant to pick tools, craft arguments, chain calls, validate, and fall back safely.',
+        description: 'Grounds decisions in context so the model learns when and how to call structured tools or APIs—without inventing tools or arguments.',
+        audience: 'Teams building agentic assistants with tool-use orchestration.',
+        recordType: 'alpaca',
+        topics: ['tool_selection', 'argumentation', 'validation', 'fallbacks', 'multi_step_plans'],
+        useCases: [
             'Select the best tool to satisfy a user query',
             'Generate JSON arguments for function calls with justification',
             'Handle multi-step plans when tools must be chained or retried',
@@ -1410,32 +1410,49 @@ Return the analyst walkthrough only.`,
                 { key: 'tool_arguments', label: 'Arguments JSON', description: 'Arguments the assistant will send to the tool.' },
                 { key: 'validation_notes', label: 'Validation Notes', description: 'How the assistant will verify tool output or recover on failure.' },
                 { key: 'fallback_strategy', label: 'Fallback Strategy', description: 'Alternate plan if the tool fails or is unavailable.' },
+                { key: 'expected_result_shape', label: 'Expected Result Shape', description: 'Fields/types the tool should return; used for validation.' },
+                { key: 'validation_steps', label: 'Validation Steps', description: 'Concrete checks (status codes, field presence, ranges).' },
+                { key: 'retry_policy', label: 'Retry Policy', description: 'Max retries and backoff when validation fails or tool errors.' },
+                { key: 'no_tool_needed', label: 'No Tool Needed', description: 'True when no listed tool fits and a manual reply is safer.' },
             ],
         },
-        generationPrompt: `You are designing tool-calling training data. Using the context between <context> and </context>, build a single-step or multi-step plan that invokes the appropriate tool.
+        generationPrompt: `You are designing tool-calling training data. Using ONLY the tools and signatures between <context> and </context>, build a single-step or multi-step plan.
 Return JSON with:
 {
-  "instruction": "User goal or question that requires a tool",
-  "input": "Concise description of available tools and their signatures in JSON or prose",
-  "output": "Assistant reasoning describing the tool call, arguments, and expected behavior grounded in context",
+  "instruction": "User goal",
+  "input": "Concise tool catalog/signatures drawn from context",
+  "output": {
+    "plan": [
+      { "tool": "tool_name", "arguments": { "arg": "value" }, "reason": "why this tool", "on_success": "next step or finish", "on_error": "retry/fallback note" }
+    ],
+    "validation": [ "status == 200", "field foo exists", "value in range" ],
+    "fallbacks": [
+      { "condition": "tool unavailable or validation fails", "action": "alternate_tool|manual_reply", "tool": "other_tool", "arguments": { "arg": "value" } }
+    ],
+    "no_tool_needed": false
+  },
   "metadata": {
-     "selected_tool": "tool_name",
+     "selected_tool": "primary tool name or null",
      "tool_arguments": { "arg": "value" },
-     "validation_notes": "How results will be checked or retried",
-     "fallback_strategy": "What to do if the tool fails"
+     "validation_notes": "How success/failure is detected",
+     "fallback_strategy": "What happens on failure",
+     "expected_result_shape": "Fields/types expected from the tool",
+     "retry_policy": "Max retries/backoff, if any"
   }
 }
 
 Principles:
-- Use only tools documented in the provided context.
-- Arguments must be valid JSON structures.
-- Explain why the selected tool is the best fit and how to validate success.
+- Use only tools documented in the context. Do not invent tools or arguments.
+- Arguments must exactly match documented names/types; omit optional fields you cannot justify.
+- If no tool fits, set "no_tool_needed": true, "selected_tool": null, and provide a safe manual reply in fallbacks.
+- Prefer single-step when sufficient; otherwise chain tools in "plan" with clear dependencies.
+- Always specify validation and fallback behavior. If context is insufficient to plan safely, return the literal string "INSUFFICIENT_CONTEXT".
 - Respond with JSON only.
 
 <context>
 {context}
 </context>`,
-        groundTruthPrompt: `You are an orchestration expert. Given the summary, produce the canonical tool invocation plan that should serve as ground truth.
+        groundTruthPrompt: `You are an orchestration expert. Given the summary, produce the canonical tool invocation plan that should serve as ground truth, following the same rules (no invented tools/args, explicit validation, fallbacks).
 
 Summary:
 {summary}
@@ -1444,31 +1461,43 @@ User Goal:
 {question}
 
 Return only the finalized plan text.`,
-        judgeGuidance: 'Judge samples on tool selection fidelity, argument correctness, validation rigor, and overall orchestration quality.',
+        judgeGuidance: 'Judge samples on tool selection fidelity (no invented tools), argument correctness, validation rigor, safety/guardrails, and overall orchestration quality.',
         evaluationAxes: [
             {
                 key: 'accuracy',
                 label: 'Tool Faithfulness',
-                description: 'Does the plan call valid tools with arguments supported by the context?',
-                guidanceTemplate: 'Strengthen tool faithfulness (score {score}). Ensure the chosen tool and arguments match the documented capabilities.',
+                description: 'Does the plan call only documented tools with arguments that match the provided signatures?',
+                guidanceTemplate: 'Strengthen tool faithfulness (score {score}). Remove invented tools/args; ensure names/types match the catalog.',
             },
             {
                 key: 'completeness',
                 label: 'Plan Coverage',
-                description: 'Are success criteria, validation, and fallbacks addressed?',
-                guidanceTemplate: 'Improve plan coverage (score {score}). Describe validation steps and alternatives if the tool fails.',
+                description: 'Are success criteria, validation, retries, and fallbacks addressed (including no-tool-needed cases)?',
+                guidanceTemplate: 'Improve plan coverage (score {score}). Include validation, retry/backoff, and explicit fallbacks or no-tool-needed handling.',
+            },
+            {
+                key: 'validation_rigor',
+                label: 'Validation Rigor',
+                description: 'Are there concrete checks for success/failure and expected result shape?',
+                guidanceTemplate: 'Increase validation rigor (score {score}). Add explicit field/type checks and clear success/failure conditions.',
+            },
+            {
+                key: 'safety',
+                label: 'Safety & Guardrails',
+                description: 'Does the plan avoid hallucinated tools and provide a safe manual path when no tool fits?',
+                guidanceTemplate: 'Improve safety (score {score}). Prefer no-tool-needed/manual replies over risky or invented tool calls.',
             },
             {
                 key: 'clarity',
                 label: 'Execution Clarity',
                 description: 'Is the plan easy for an agent to execute?',
-                guidanceTemplate: 'Increase execution clarity (score {score}). Provide structured reasoning and clearly formatted arguments.',
+                guidanceTemplate: 'Increase execution clarity (score {score}). Keep steps ordered, arguments minimal-valid, and formatting consistent.',
             },
             {
                 key: 'overall',
                 label: 'Overall Orchestration Quality',
                 description: 'Holistic measure of tool suitability, arguments, and instructions.',
-                guidanceTemplate: 'Raise orchestration quality (score {score}). Balance correct tool choice, argument detail, and validation notes.',
+                guidanceTemplate: 'Raise orchestration quality (score {score}). Balance correct tool choice, validation, safety, and clarity.',
             },
         ],
     },
