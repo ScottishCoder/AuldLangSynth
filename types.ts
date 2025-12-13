@@ -237,7 +237,11 @@ export type ThemeId =
   | 'amber'
   | 'violet'
   | 'teal'
-  | 'mono';
+  | 'mono'
+  | 'cyber'
+  | 'terminal'
+  | 'aurora'
+  | 'custom';
 
 export type ChunkingMode = 'standard' | 'semantic';
 
@@ -246,6 +250,22 @@ export interface ThemeDefinition {
   name: string;
   description: string;
   accent: string;
+}
+
+export interface ThemeVariables {
+  accent500: string;
+  accent600: string;
+  accent400: string;
+  accent300: string;
+  accent200: string;
+  bg900: string;
+  bg800: string;
+  bg700: string;
+  border700: string;
+}
+
+export interface CustomTheme extends ThemeDefinition {
+  variables: ThemeVariables;
 }
 
 export interface ReverseEngineeringSection {

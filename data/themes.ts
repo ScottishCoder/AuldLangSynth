@@ -61,6 +61,30 @@ export const THEMES: ThemeDefinition[] = [
         description: 'Greyscale with subtle chrome highlights.',
         accent: '#9ca3af',
     },
+    {
+        id: 'cyber',
+        name: 'Cyberwave',
+        description: 'Neon cyan and magenta over deep midnight blues.',
+        accent: '#22d3ee',
+    },
+    {
+        id: 'terminal',
+        name: 'Terminal',
+        description: 'Green phosphor glow on obsidian surfaces.',
+        accent: '#22c55e',
+    },
+    {
+        id: 'aurora',
+        name: 'Aurora',
+        description: 'Iridescent purple-teal blend with cool nightsky bases.',
+        accent: '#c084fc',
+    },
+    {
+        id: 'custom',
+        name: 'Custom',
+        description: 'Your palette (editable).',
+        accent: '#6366f1',
+    },
 ];
 
 export const THEME_MAP: Record<ThemeId, ThemeDefinition> = THEMES.reduce((acc, theme) => {

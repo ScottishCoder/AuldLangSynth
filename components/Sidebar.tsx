@@ -68,15 +68,63 @@ const NavItem: React.FC<{
 export const Sidebar: React.FC<SidebarProps> = ({ activeView, setActiveView }) => {
   const themeId = useAppStore(state => state.themeId);
   const setTheme = useAppStore(state => state.setTheme);
+  const customTheme = useAppStore(state => state.customTheme);
+  const setCustomTheme = useAppStore(state => state.setCustomTheme);
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
+  const [isCustomizing, setIsCustomizing] = useState(false);
+  type ThemeForm = {
+    name: string;
+    description: string;
+    accent500: string;
+    accent600: string;
+    accent400: string;
+    accent300: string;
+    accent200: string;
+    bg900: string;
+    bg800: string;
+    bg700: string;
+    border700: string;
+  };
+  const [customForm, setCustomForm] = useState<ThemeForm>({
+    name: customTheme?.name ?? 'Custom',
+    description: customTheme?.description ?? 'Your palette',
+    accent500: customTheme?.variables.accent500 ?? '#6366f1',
+    accent600: customTheme?.variables.accent600 ?? '#4f46e5',
+    accent400: customTheme?.variables.accent400 ?? '#818cf8',
+    accent300: customTheme?.variables.accent300 ?? '#a5b4fc',
+    accent200: customTheme?.variables.accent200 ?? '#c7d2fe',
+    bg900: customTheme?.variables.bg900 ?? '#0f172a',
+    bg800: customTheme?.variables.bg800 ?? '#111827',
+    bg700: customTheme?.variables.bg700 ?? '#1f2937',
+    border700: customTheme?.variables.border700 ?? '#334155',
+  });
+  const THEME_VAR_ENTRIES: Array<[keyof ThemeForm, string]> = [
+    ['accent500', '--accent-500'],
+    ['accent600', '--accent-600'],
+    ['accent400', '--accent-400'],
+    ['accent300', '--accent-300'],
+    ['accent200', '--accent-200'],
+    ['bg900', '--bg-900'],
+    ['bg800', '--bg-800'],
+    ['bg700', '--bg-700'],
+    ['border700', '--border-700'],
+  ];
   const themeMenuRef = useRef<HTMLDivElement | null>(null);
-  const activeTheme = THEMES.find(theme => theme.id === themeId) ?? THEMES[0];
+  const themes = THEMES.map(theme => {
+    if (theme.id === 'custom' && customTheme) {
+      return { ...theme, ...customTheme, accent: customTheme.accent || customTheme.variables.accent500 };
+    }
+    return theme;
+  });
+  const activeTheme = themes.find(theme => theme.id === themeId) ?? themes[0];
+  const previewAccent = isCustomizing ? customForm.accent500 : activeTheme.accent;
 
   useEffect(() => {
     if (!isThemeMenuOpen) return;
     const handleClick = (event: MouseEvent) => {
       if (themeMenuRef.current && !themeMenuRef.current.contains(event.target as Node)) {
         setIsThemeMenuOpen(false);
+        setIsCustomizing(false);
       }
     };
     document.addEventListener('mousedown', handleClick);
@@ -84,7 +132,74 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, setActiveView }) =
   }, [isThemeMenuOpen]);
 
   const handleThemeSelect = (id: ThemeId) => {
+    setIsCustomizing(false);
     setTheme(id);
+    setIsThemeMenuOpen(false);
+  };
+
+  useEffect(() => {
+    setCustomForm({
+      name: customTheme?.name ?? 'Custom',
+      description: customTheme?.description ?? 'Your palette',
+      accent500: customTheme?.variables.accent500 ?? '#6366f1',
+      accent600: customTheme?.variables.accent600 ?? '#4f46e5',
+      accent400: customTheme?.variables.accent400 ?? '#818cf8',
+      accent300: customTheme?.variables.accent300 ?? '#a5b4fc',
+      accent200: customTheme?.variables.accent200 ?? '#c7d2fe',
+      bg900: customTheme?.variables.bg900 ?? '#0f172a',
+      bg800: customTheme?.variables.bg800 ?? '#111827',
+      bg700: customTheme?.variables.bg700 ?? '#1f2937',
+      border700: customTheme?.variables.border700 ?? '#334155',
+    });
+  }, [customTheme]);
+
+  const handleCustomChange = (key: keyof typeof customForm, value: string) => {
+    setCustomForm(prev => ({ ...prev, [key]: value }));
+  };
+
+  const applyThemeVariables = (vars?: Partial<ThemeForm>) => {
+    THEME_VAR_ENTRIES.forEach(([key, cssVar]) => {
+      const value = vars?.[key];
+      if (value) {
+        document.body.style.setProperty(cssVar, value);
+      } else {
+        document.body.style.removeProperty(cssVar);
+      }
+    });
+  };
+
+  useEffect(() => {
+    if (!isCustomizing) {
+      applyThemeVariables(themeId === 'custom' ? { ...customTheme?.variables, accent500: customTheme?.accent ?? customTheme?.variables.accent500 } : undefined);
+      return;
+    }
+    applyThemeVariables(customForm);
+    return () => {
+      applyThemeVariables(themeId === 'custom' ? { ...customTheme?.variables, accent500: customTheme?.accent ?? customTheme?.variables.accent500 } : undefined);
+    };
+  }, [isCustomizing, customForm, customTheme, themeId]);
+
+  const handleSaveCustomTheme = () => {
+    const themePayload = {
+      id: 'custom' as const,
+      name: customForm.name.trim() || 'Custom',
+      description: customForm.description.trim() || 'Your palette',
+      accent: customForm.accent500,
+      variables: {
+        accent500: customForm.accent500,
+        accent600: customForm.accent600,
+        accent400: customForm.accent400,
+        accent300: customForm.accent300,
+        accent200: customForm.accent200,
+        bg900: customForm.bg900,
+        bg800: customForm.bg800,
+        bg700: customForm.bg700,
+        border700: customForm.border700,
+      },
+    };
+    setCustomTheme(themePayload);
+    setTheme('custom');
+    setIsCustomizing(false);
     setIsThemeMenuOpen(false);
   };
 
@@ -128,7 +243,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, setActiveView }) =
           </button>
           <div ref={themeMenuRef} className="relative">
             <button
-              onClick={() => setIsThemeMenuOpen(prev => !prev)}
+              onClick={() => {
+                setIsCustomizing(false);
+                setIsThemeMenuOpen(prev => !prev);
+              }}
               className="flex items-center w-full px-4 py-3 text-sm font-medium text-gray-400 transition-colors duration-200 hover:bg-gray-700 hover:text-white rounded-lg"
             >
               <ThemeIcon className="w-6 h-6 mr-3" />
@@ -140,8 +258,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, setActiveView }) =
               />
             </button>
             {isThemeMenuOpen && (
-              <div className="mt-3 space-y-2 bg-gray-900 border border-gray-700 rounded-lg p-3 shadow-lg">
-                {THEMES.map(theme => {
+              <div className="mt-3 max-h-80 overflow-y-auto space-y-2 bg-gray-900 border border-gray-700 rounded-lg p-3 shadow-lg scrollbar-thin scrollbar-track-gray-900 scrollbar-thumb-gray-700">
+                {themes.map(theme => {
                   const isActive = theme.id === themeId;
                   return (
                     <button
@@ -167,6 +285,78 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, setActiveView }) =
                     </button>
                   );
                 })}
+                {isCustomizing ? (
+                  <div className="w-full rounded-md border border-dashed border-indigo-500/40 bg-gray-800/80 p-3 space-y-3">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        className="flex-1 rounded-md bg-gray-900 border border-gray-700 px-2 py-1 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="Theme name"
+                        value={customForm.name}
+                        onChange={(e) => handleCustomChange('name', e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        className="flex-1 rounded-md bg-gray-900 border border-gray-700 px-2 py-1 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="Description"
+                        value={customForm.description}
+                        onChange={(e) => handleCustomChange('description', e.target.value)}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        ['Primary accent', 'accent500'],
+                        ['Accent strong', 'accent600'],
+                        ['Accent soft', 'accent400'],
+                        ['Accent muted', 'accent300'],
+                        ['Accent subtle', 'accent200'],
+                        ['Main window bg', 'bg900'],
+                        ['Panel bg', 'bg800'],
+                        ['Card/button bg', 'bg700'],
+                        ['Borders', 'border700'],
+                      ].map(([label, key]) => (
+                        <label key={key} className="flex items-center justify-between gap-2 rounded-md bg-gray-900 border border-gray-800 px-2 py-1 text-xs text-gray-300">
+                          <span>{label}</span>
+                          <input
+                            type="color"
+                            className="h-8 w-10 rounded border border-gray-700 bg-gray-800"
+                            value={customForm[key as keyof typeof customForm]}
+                            onChange={(e) => handleCustomChange(key as keyof typeof customForm, e.target.value)}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        onClick={() => setIsCustomizing(false)}
+                        className="px-3 py-2 rounded-md border border-gray-700 text-sm text-gray-300 hover:bg-gray-800"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleSaveCustomTheme}
+                        className="px-3 py-2 rounded-md bg-indigo-600 text-sm font-semibold text-white hover:bg-indigo-700"
+                      >
+                        Save &amp; Apply
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setIsCustomizing(true)}
+                    className="w-full px-3 py-2 rounded-md text-left border border-dashed border-gray-600 text-gray-300 hover:bg-gray-800 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-gray-600 text-xs font-bold text-gray-400">
+                        +
+                      </span>
+                      <div className="flex-1">
+                        <p className="text-sm font-semibold">Create custom theme</p>
+                        <p className="text-xs text-gray-400">Design your own palette.</p>
+                      </div>
+                    </div>
+                  </button>
+                )}
               </div>
             )}
           </div>

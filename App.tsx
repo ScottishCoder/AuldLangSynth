@@ -20,6 +20,19 @@ import { CloseTheLoopView } from './components/CloseTheLoopView';
 import { TranscribeView } from './components/TranscribeView';
 import { DedupView } from './components/DedupView';
 import { StratifiedPlannerView } from './components/StratifiedPlannerView';
+import type { ThemeVariables } from './types';
+
+const THEME_VAR_ENTRIES: Array<[keyof ThemeVariables, string]> = [
+    ['accent500', '--accent-500'],
+    ['accent600', '--accent-600'],
+    ['accent400', '--accent-400'],
+    ['accent300', '--accent-300'],
+    ['accent200', '--accent-200'],
+    ['bg900', '--bg-900'],
+    ['bg800', '--bg-800'],
+    ['bg700', '--bg-700'],
+    ['border700', '--border-700'],
+];
 
 export type View =
     | 'dashboard'
@@ -47,6 +60,7 @@ const App: React.FC = () => {
     const checkVectorDbConnectivity = useAppStore(state => state.checkVectorDbConnectivity);
     const setVectorDbStatus = useAppStore(state => state.setVectorDbStatus);
     const themeId = useAppStore(state => state.themeId);
+    const customTheme = useAppStore(state => state.customTheme);
 
     useEffect(() => {
         // Initialize the ref with the initial dataset length
@@ -85,6 +99,18 @@ const App: React.FC = () => {
             classList.remove(`theme-${themeId}`);
         };
     }, [themeId]);
+
+    useEffect(() => {
+        const vars = themeId === 'custom' ? customTheme?.variables : null;
+        THEME_VAR_ENTRIES.forEach(([key, cssVar]) => {
+            const value = vars?.[key];
+            if (value) {
+                document.body.style.setProperty(cssVar, value);
+            } else {
+                document.body.style.removeProperty(cssVar);
+            }
+        });
+    }, [themeId, customTheme]);
 
     const renderView = () => {
         switch (activeView) {

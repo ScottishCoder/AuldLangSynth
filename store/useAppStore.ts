@@ -15,6 +15,8 @@ import {
     DatasetProfileId,
     DatasetProfile,
     ThemeId,
+    CustomTheme,
+    ThemeVariables,
     EvaluationController,
     AutoRefineController,
     TelemetryEvent,
@@ -92,6 +94,24 @@ const hashFileContents = async (file: File): Promise<string> => {
     }
     const digest = await globalThis.crypto.subtle.digest('SHA-256', data);
     return bufferToHex(digest);
+};
+
+const DEFAULT_CUSTOM_THEME: CustomTheme = {
+    id: 'custom',
+    name: 'Custom',
+    description: 'Your palette',
+    accent: '#6366f1',
+    variables: {
+        accent500: '#6366f1',
+        accent600: '#4f46e5',
+        accent400: '#818cf8',
+        accent300: '#a5b4fc',
+        accent200: '#c7d2fe',
+        bg900: '#0f172a',
+        bg800: '#111827',
+        bg700: '#1f2937',
+        border700: '#334155',
+    },
 };
 
 let evaluationQueueActive = false;
@@ -468,6 +488,7 @@ interface AppState {
     testResult: TestResult | null;
     datasetProfileId: DatasetProfileId;
     themeId: ThemeId;
+    customTheme: CustomTheme | null;
     retainEvaluationsOnReset: boolean;
     
     perProfilePopulation: Record<DatasetProfileId, boolean>;
@@ -574,6 +595,7 @@ interface AppState {
     setVectorDbStatus: (reachable: boolean) => void;
     setDatasetProfile: (id: DatasetProfileId) => void;
     setTheme: (id: ThemeId) => void;
+    setCustomTheme: (theme: CustomTheme) => void;
     saveDatasetToFile: (source?: 'judging' | 'main') => Promise<void>;
 
 }
@@ -984,7 +1006,8 @@ export const useAppStore = create<AppState>()(
     config: initialConfig,
     testResult: null,
     datasetProfileId: DEFAULT_DATASET_PROFILE_ID,
-    themeId: 'midnight',
+    themeId: 'cyber',
+    customTheme: DEFAULT_CUSTOM_THEME,
     retainEvaluationsOnReset: true,
     
     datasetForJudging: null,
@@ -1903,6 +1926,13 @@ export const useAppStore = create<AppState>()(
         if (!THEME_MAP[id]) return;
         set(state => {
             state.themeId = id;
+        });
+    },
+
+    setCustomTheme: (theme: CustomTheme) => {
+        set(state => {
+            state.customTheme = theme;
+            state.themeId = 'custom';
         });
     },
     
@@ -3541,6 +3571,7 @@ resumeAutoRefine: async () => {
                     config: rest.config,
                     datasetProfileId: rest.datasetProfileId,
                     themeId: rest.themeId,
+                    customTheme: rest.customTheme ?? DEFAULT_CUSTOM_THEME,
                     customProfiles: rest.customProfiles ?? [],
                     evaluatedDataset: rest.evaluatedDataset ?? [],
                     evaluationMetrics: rest.evaluationMetrics ?? createInitialEvaluationMetrics(),
@@ -3578,6 +3609,9 @@ resumeAutoRefine: async () => {
                 }
                 if (Array.isArray(state.customProfiles) && state.customProfiles.length) {
                     registerCustomDatasetProfiles(state.customProfiles);
+                }
+                if (!state.customTheme) {
+                    state.customTheme = DEFAULT_CUSTOM_THEME;
                 }
             },
         }
